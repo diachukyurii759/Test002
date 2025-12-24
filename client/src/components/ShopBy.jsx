@@ -2,7 +2,7 @@ import axios from "axios";
 import React, { useEffect, useState } from "react";
 import HorSlider from "./HorSlider";
 
-const ShopBy = ({ filter, title }) => {
+const ShopBy = ({ filter, title, brands }) => {
   const [products, setProducts] = useState([]);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -15,7 +15,11 @@ const ShopBy = ({ filter, title }) => {
           `${import.meta.env.VITE_BASE_URL}/api/filter/${filter}`
         );
         if (isMounted) {
-          setProducts(res.data);
+          let filteredProducts = res.data;
+          if (brands && Array.isArray(brands) && brands.length > 0) {
+            filteredProducts = filteredProducts.filter(product => brands.some(brand => product.brand.toLowerCase().includes(brand.toLowerCase())));
+          }
+          setProducts(filteredProducts);
           setLoading(false);
         }
       } catch (err) {
@@ -30,7 +34,7 @@ const ShopBy = ({ filter, title }) => {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [filter, brands]);
 
   return (
     <>
